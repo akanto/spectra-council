@@ -1258,9 +1258,18 @@ export function createCouncilHost({
         },
       },
     }),
+    /**
+     * With a summary the council loads on request (Mirador 0.15.1 and later, on every agent): a conversation is told the
+     * summary alone, gets the instructions from plugin_load (or the first use_tool call that reaches a council tool, unless
+     * a prompt of the plugin's own came first: that counts as loading and gives none), and runs every council tool
+     * through use_tool. So the instructions cost nothing until a council is wanted. A Mirador
+     * that doesn't know summary gives the tools and the instructions as before.
+     */
     guidance: {
       instructions:
         "- council_open: when the user wants several AI agents to review a repository, folder or document (a Spectra Council review), open one in the canvas with the target's absolute path; the user sets it up and starts it there. When they want several agents to research something and come back with one consolidated answer, open a research council (kind research) with the brief's absolute path (or their question) and the workspace folder as target; read the brief first and pass answerFile when it names a deliverable file. Leave agents out to seat the user's profiles, or name them as council_profiles lists them; seat mock personas only when the user asks for a mock or demo review. Opening another while one is unstarted replaces it. Never start a review yourself: call council_begin only when the canvas asks you to; when the user asks you to stop a running review, call council_stop. council_status reads its progress and findings; council_rule records a ruling the user gives you on a finding, never one of your own; when the user hands findings off to you to fix, call council_mark_fixed after each fix, or council_delegate_fix when asked to hand them to another profile; when asked to file beads issues for findings, call council_mark_ticketed after each.",
+      summary:
+        "several AI agents review a repository, folder or document on their own, then argue out each finding, or research a question and write one sourced answer; only when the user asks for a Spectra Council review or research council, or for several agents to review or research something.",
     },
     async action(item, action, context) {
       const parsed = viewActionSchema.safeParse(action);

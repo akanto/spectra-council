@@ -28,6 +28,25 @@ function setup() {
 }
 
 describe("the Mirador host", () => {
+  test("the council loads on request: a one-line summary that doesn't open with the plugin's name, saying only the user's asking calls for it", () => {
+    const { host } = setup();
+    const summary = host.guidance?.summary ?? "";
+    expect(summary).not.toBe("");
+    expect(summary).not.toContain("\n");
+    expect(summary).not.toContain("spectra-council");
+    expect(summary.toLowerCase().startsWith("spectra")).toBe(false);
+    expect(summary).toContain("only when the user asks");
+  });
+
+  test("the instructions, which plugin_load gives, keep the rules the tool descriptions alone would leave unread", () => {
+    const { host } = setup();
+    const instructions = host.guidance?.instructions ?? "";
+    expect(instructions).toContain("call council_begin only when the canvas asks you to");
+    expect(instructions).toContain("never one of your own");
+    expect(instructions).toContain("seat mock personas only when the user asks");
+    expect(instructions).toContain("call council_mark_fixed after each fix");
+  });
+
   test("start after a restart reports that the agent was prompted", async () => {
     const { host, canvas, context } = setup();
     await host.tools.council_open!.run({ target, agents: ["profile:alpha"] }, context);
